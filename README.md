@@ -417,7 +417,13 @@ Contributions are welcome! Please:
 
 ## Changelog
 
-### Version 2.3.4 (Current)
+### Version 2.3.5 (Current)
+
+**Bug Fixes:**
+- 🐛 Fixed empty `geobase_geometry.json` after the City changed its street file format, which prevented vehicles from being located ([#4](https://github.com/ludodefgh/montreal-snow-removal/issues/4))
+- 🐛 Fixed "API KEY REQUIRED" on the map: the background now comes from OpenStreetMap, no key needed
+
+### Version 2.3.4
 
 **Bug Fixes:**
 - 🐛 Fixed compatibility with recent Home Assistant versions where `LovelaceData` API changed

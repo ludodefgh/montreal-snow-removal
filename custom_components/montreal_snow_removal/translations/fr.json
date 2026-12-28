@@ -175,14 +175,30 @@
         "state": {
           "outside_coverage": "Hors Montréal",
           "source_unavailable": "Source indisponible",
-          "resolving": "Résolution en cours"
+          "resolving": "Résolution en cours",
+          "enneige": "Enneigé",
+          "deneige": "Déneigé",
+          "planifie": "Planifié",
+          "replanifie": "Replanifié",
+          "sera_replanifie": "Sera replanifié",
+          "en_cours": "En cours",
+          "degage": "Dégagé"
         }
       },
       "next_operation": {
-        "name": "Prochaine opération"
+        "name": "Prochaine opération",
+        "state": {
+          "no_operation": "Aucune opération prévue"
+        }
       },
       "last_update": {
         "name": "Dernière mise à jour"
+      },
+      "vehicle_next_operation": {
+        "name": "Prochaine opération",
+        "state": {
+          "no_operation": "Aucune opération prévue"
+        }
       }
     },
     "binary_sensor": {

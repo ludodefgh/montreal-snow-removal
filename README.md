@@ -184,6 +184,12 @@ Indicates if parking is banned at the vehicle's current location.
 
 Shows time until the next snow removal operation at the vehicle's location.
 
+**States:**
+- `5h`, `1j 5h` - Time left before the operation starts
+- `En cours` - Operation in progress
+- `no_operation` - Nothing planned (displayed as "No operation planned" / "Aucune opération prévue")
+- `unknown` - The vehicle's street could not be determined
+
 ### Technical Details
 
 - Uses point-to-segment distance calculation for accurate street matching
@@ -417,7 +423,17 @@ Contributions are welcome! Please:
 
 ## Changelog
 
-### Version 2.3.5 (Current)
+### Version 2.3.6 (Current)
+
+**Bug Fixes:**
+- 🐛 Vehicles parked on a street with no snow removal operation are no longer shown as "Outside Montreal"
+- 🐛 Tracked streets stay on the map when no operation is planned
+
+**Improvements:**
+- 🎨 Next Operation sensors show "No operation planned" / "Aucune opération prévue" instead of "Unknown"
+- 🎨 Snow removal statuses are now displayed in English or French ("Clear" / "Dégagé") instead of raw values
+
+### Version 2.3.5
 
 **Bug Fixes:**
 - 🐛 Fixed empty `geobase_geometry.json` after the City changed its street file format, which prevented vehicles from being located ([#4](https://github.com/ludodefgh/montreal-snow-removal/issues/4))

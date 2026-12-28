@@ -163,11 +163,38 @@
         "state": {
           "outside_coverage": "Outside Montreal",
           "source_unavailable": "Source unavailable",
-          "resolving": "Resolving location"
+          "resolving": "Resolving location",
+          "enneige": "Snowed",
+          "deneige": "Cleared",
+          "planifie": "Planned",
+          "replanifie": "Rescheduled",
+          "sera_replanifie": "Will be rescheduled",
+          "en_cours": "In progress",
+          "degage": "Clear"
         }
       },
       "vehicle_next_operation": {
-        "name": "Next Operation"
+        "name": "Next Operation",
+        "state": {
+          "no_operation": "No operation planned"
+        }
+      },
+      "next_operation": {
+        "name": "Next Operation",
+        "state": {
+          "no_operation": "No operation planned"
+        }
+      },
+      "snow_removal": {
+        "state": {
+          "enneige": "Snowed",
+          "deneige": "Cleared",
+          "planifie": "Planned",
+          "replanifie": "Rescheduled",
+          "sera_replanifie": "Will be rescheduled",
+          "en_cours": "In progress",
+          "degage": "Clear"
+        }
       }
     },
     "binary_sensor": {

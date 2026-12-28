@@ -20,6 +20,7 @@ from .api.geojson_handler import GeoJSONHandler
 from .const import (
     DOMAIN,
     MIN_SCAN_INTERVAL,
+    STATE_DEGAGE,
     STATE_MAP,
     STATE_PLANIFIE,
     STATE_REPLANIFIE,
@@ -209,6 +210,32 @@ class SnowRemovalCoordinator(DataUpdateCoordinator):
             Street data dictionary or None
         """
         return self._street_data.get(cote_rue_id)
+
+    def get_street_data_or_default(self, cote_rue_id: int) -> dict[str, Any]:
+        """Get street data, or a "clear" default if the City sent none.
+
+        The City only lists streets with a snow removal operation, so a street
+        without data is simply clear.
+
+        Args:
+            cote_rue_id: Street side ID
+
+        Returns:
+            Street data dictionary
+        """
+        street_data = self.get_street_data(cote_rue_id)
+        if street_data:
+            return street_data
+
+        street_info = self.geobase.get_street_info(cote_rue_id) or {}
+        return {
+            "cote_rue_id": cote_rue_id,
+            "state": STATE_DEGAGE,
+            "etat_code": 10,
+            "nom_voie": street_info.get("nom_voie"),
+            "type_voie": street_info.get("type_voie"),
+            "cote": street_info.get("cote"),
+        }
 
     def _map_etat_deneig(self, etat_value: int) -> str:
         """Map ETAT_DENEIG numeric value to state string.

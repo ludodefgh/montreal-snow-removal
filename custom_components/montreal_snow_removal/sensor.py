@@ -32,6 +32,7 @@ from .const import (
     CONF_VEHICLE_NAME,
     DOMAIN,
     ICON_MAP,
+    NEXT_OPERATION_NONE,
     STATE_DEGAGE,
 )
 from .coordinator import SnowRemovalCoordinator
@@ -111,6 +112,7 @@ class SnowRemovalSensor(CoordinatorEntity, SensorEntity):
     """Sensor for snow removal status."""
 
     _attr_has_entity_name = True
+    _attr_translation_key = "snow_removal"
 
     def __init__(
         self,
@@ -269,7 +271,7 @@ class NextOperationSensor(CoordinatorEntity, SensorEntity):
         street_data = self.coordinator.get_street_data(self._cote_rue_id)
 
         if not street_data:
-            return None
+            return NEXT_OPERATION_NONE
 
         # Check current state
         state = street_data.get("state")
@@ -313,7 +315,7 @@ class NextOperationSensor(CoordinatorEntity, SensorEntity):
                 return f"{days}j"
 
         # No operation planned
-        return None
+        return NEXT_OPERATION_NONE
 
     def _is_within_period(
         self, now: datetime, start: datetime, end: datetime

@@ -121,18 +121,18 @@ class SnowRemovalTracker(CoordinatorEntity, TrackerEntity):
     @property
     def latitude(self) -> float | None:
         """Return latitude value of the device."""
-        street_data = self.coordinator.get_street_data(self._cote_rue_id)
-        if not street_data:
-            return None
-        return street_data.get("latitude")
+        coords = self.coordinator.geojson_handler.get_center_coordinates(
+            self._cote_rue_id
+        )
+        return coords[0] if coords else None
 
     @property
     def longitude(self) -> float | None:
         """Return longitude value of the device."""
-        street_data = self.coordinator.get_street_data(self._cote_rue_id)
-        if not street_data:
-            return None
-        return street_data.get("longitude")
+        coords = self.coordinator.geojson_handler.get_center_coordinates(
+            self._cote_rue_id
+        )
+        return coords[1] if coords else None
 
     @property
     def source_type(self) -> SourceType:
@@ -142,9 +142,7 @@ class SnowRemovalTracker(CoordinatorEntity, TrackerEntity):
     @property
     def icon(self) -> str:
         """Return the icon based on snow removal state."""
-        street_data = self.coordinator.get_street_data(self._cote_rue_id)
-        if not street_data:
-            return "mdi:snowflake"
+        street_data = self.coordinator.get_street_data_or_default(self._cote_rue_id)
 
         # Use derived state for icon (includes parking ban)
         derived_state = self._get_derived_state(street_data)
@@ -153,10 +151,7 @@ class SnowRemovalTracker(CoordinatorEntity, TrackerEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return additional attributes for map display."""
-        street_data = self.coordinator.get_street_data(self._cote_rue_id)
-
-        if not street_data:
-            return {}
+        street_data = self.coordinator.get_street_data_or_default(self._cote_rue_id)
 
         # Get derived state (includes parking ban logic)
         derived_state = self._get_derived_state(street_data)

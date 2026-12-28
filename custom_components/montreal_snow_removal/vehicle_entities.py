@@ -28,6 +28,7 @@ from .const import (
     DOMAIN,
     ICON_MAP,
     ICON_PARKING_BAN,
+    NEXT_OPERATION_NONE,
     STATE_DEGAGE,
     STATE_DENEIGE,
     STATE_EN_COURS,
@@ -70,6 +71,16 @@ class VehicleEntityMixin:
         if cote_rue_id is None:
             return None
         return self.coordinator.get_street_data(cote_rue_id)
+
+    def _get_street_data_or_default(self) -> dict[str, Any] | None:
+        """Get street data, or a "clear" default if the City sent none.
+
+        Returns None only when the vehicle is not on a known street.
+        """
+        cote_rue_id = self._resolver.current_cote_rue_id
+        if cote_rue_id is None:
+            return None
+        return self.coordinator.get_street_data_or_default(cote_rue_id)
 
     def _get_vehicle_attributes(self) -> dict[str, Any]:
         """Get common vehicle attributes."""
@@ -315,7 +326,7 @@ class VehicleStatusSensor(VehicleEntityMixin, CoordinatorEntity, SensorEntity):
         if not self._resolver.is_resolved:
             return STATE_OUTSIDE_COVERAGE
 
-        street_data = self._get_street_data()
+        street_data = self._get_street_data_or_default()
         if not street_data:
             return STATE_OUTSIDE_COVERAGE
 
@@ -334,7 +345,7 @@ class VehicleStatusSensor(VehicleEntityMixin, CoordinatorEntity, SensorEntity):
         """Return additional attributes."""
         attributes = self._get_vehicle_attributes()
 
-        street_data = self._get_street_data()
+        street_data = self._get_street_data_or_default()
         if not street_data:
             return attributes
 
@@ -394,6 +405,7 @@ class VehicleNextOperationSensor(VehicleEntityMixin, CoordinatorEntity, SensorEn
     """Sensor showing next snow removal operation for vehicle location."""
 
     _attr_has_entity_name = True
+    _attr_translation_key = "vehicle_next_operation"
 
     def __init__(
         self,
@@ -434,7 +446,7 @@ class VehicleNextOperationSensor(VehicleEntityMixin, CoordinatorEntity, SensorEn
 
         street_data = self._get_street_data()
         if not street_data:
-            return None
+            return NEXT_OPERATION_NONE
 
         state = street_data.get("state")
 
@@ -473,7 +485,7 @@ class VehicleNextOperationSensor(VehicleEntityMixin, CoordinatorEntity, SensorEn
                     return f"{days}j {remaining_hours}h"
                 return f"{days}j"
 
-        return None
+        return NEXT_OPERATION_NONE
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

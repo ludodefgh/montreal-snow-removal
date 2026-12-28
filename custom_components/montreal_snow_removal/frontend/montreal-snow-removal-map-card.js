@@ -208,6 +208,13 @@ class MontrealSnowRemovalMapCard extends HTMLElement {
           position: relative;
           z-index: 0;
         }
+        ${this._config.dark_mode ? `
+        #map {
+          background: #262626;
+        }
+        #map .leaflet-tile-pane {
+          filter: invert(1) hue-rotate(180deg) grayscale(0.7) brightness(0.85) contrast(0.9);
+        }` : ''}
         .legend {
           position: absolute;
           bottom: 30px;
@@ -359,15 +366,13 @@ class MontrealSnowRemovalMapCard extends HTMLElement {
       }
     });
 
-    // Add map tiles - using CartoDB for better styling
-    const tileUrl = this._config.dark_mode
-      ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-      : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-
-    L.tileLayer(tileUrl, {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    // Add map tiles - OpenStreetMap needs no API key (dark mode is a CSS filter)
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxNativeZoom: 19,
       maxZoom: 20,
-      subdomains: 'abcd',
+      // The OSM tile usage policy requires a Referer; only the origin is sent
+      referrerPolicy: 'strict-origin-when-cross-origin',
     }).addTo(this._map);
 
     // Set initial view

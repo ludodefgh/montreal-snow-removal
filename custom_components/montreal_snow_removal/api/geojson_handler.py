@@ -61,7 +61,11 @@ class GeoJSONHandler:
             geojson_data = await self._download_geojson()
 
             # Parse and extract geometries
-            self._geometry_map = self._parse_geojson(geojson_data)
+            geometry_map = self._parse_geojson(geojson_data)
+            if not geometry_map:
+                # Never cache an empty result: it would be reused on every restart
+                raise GeoJSONError("No usable street geometry in downloaded file")
+            self._geometry_map = geometry_map
             _LOGGER.info("Parsed %d street geometries", len(self._geometry_map))
 
             # Save to cache
@@ -140,8 +144,10 @@ class GeoJSONHandler:
                 except (ValueError, TypeError):
                     continue
 
-                # Extract coordinates (LineString geometry)
+                # Extract coordinates as a single line of [lon, lat] points
                 coordinates = geometry.get("coordinates", [])
+                if geometry.get("type") == "MultiLineString":
+                    coordinates = self._merge_lines(coordinates)
                 if not coordinates:
                     continue
 
@@ -149,7 +155,7 @@ class GeoJSONHandler:
                 center_lat, center_lon = self._calculate_center(coordinates)
 
                 geometry_map[cote_rue_id] = {
-                    "geometry_type": geometry.get("type"),
+                    "geometry_type": "LineString",
                     "coordinates": coordinates,
                     "center_latitude": center_lat,
                     "center_longitude": center_lon,
@@ -160,6 +166,45 @@ class GeoJSONHandler:
                 continue
 
         return geometry_map
+
+    @staticmethod
+    def _merge_lines(lines: list[list[list[float]]]) -> list[list[float]]:
+        """Merge the parts of a MultiLineString into a single line.
+
+        Parts are not always listed in order or in the same direction, so each
+        one is attached to whichever end of the merged line is closest.
+
+        Args:
+            lines: List of lines, each a list of [lon, lat] coordinate pairs
+
+        Returns:
+            Single list of [lon, lat] coordinate pairs
+        """
+
+        def _gap(a: list[float], b: list[float]) -> float:
+            return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
+
+        remaining = [line for line in lines if line]
+        if not remaining:
+            return []
+
+        merged = list(remaining.pop(0))
+        while remaining:
+            _, index, at_end, is_reversed = min(
+                (_gap(merged[-1 if at_end else 0], line[i]), index, at_end, i == -1)
+                for index, line in enumerate(remaining)
+                for at_end in (True, False)
+                for i in (0, -1)
+            )
+            line = remaining.pop(index)
+            if at_end:
+                line = line[::-1] if is_reversed else line
+                merged += line[1:] if line[0] == merged[-1] else line
+            else:
+                line = line if is_reversed else line[::-1]
+                merged = (line[:-1] if line[-1] == merged[0] else line) + merged
+
+        return merged
 
     def _calculate_center(self, coordinates: list[list[float]]) -> tuple[float, float]:
         """Calculate center point of a LineString.
@@ -202,7 +247,10 @@ class GeoJSONHandler:
                 # Convert string keys back to int
                 return {int(k): v for k, v in data.items()}
 
-        self._geometry_map = await asyncio.get_event_loop().run_in_executor(None, _load)
+        geometry_map = await asyncio.get_event_loop().run_in_executor(None, _load)
+        if not geometry_map:
+            raise GeoJSONError("Cache file contains no street geometry")
+        self._geometry_map = geometry_map
 
     async def _save_to_cache(self) -> None:
         """Save geometry mapping to cache file."""
